@@ -1,0 +1,20 @@
+# ابزارها و SDK محلی
+tools/
+android/app/build/
+*.class
+
+# کلید امضا و کلید فعال‌سازی هرگز داخل مخزن نرود
+android/app/keystore/
+files/codegen.html
+
+# موقت
+node_modules/
+/tmp/
+*.log
+artifacts/
+.DS_Store
+
+# فایل‌های نصبی تکراری (نسخه‌های اصلی در releases/)
+files/*.apk
+files/*.idsig
+files/*.jpeg
