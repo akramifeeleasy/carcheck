@@ -18,3 +18,8 @@ artifacts/
 files/*.apk
 files/*.idsig
 files/*.jpeg
+
+# فایل‌های ساخته‌شده در زمان بیلد
+android/app/src/main/assets/index.html
+android/app/src/main/assets/icon.png
+files/.freebuff-project-files.json
