@@ -96,14 +96,14 @@ w.addEventListener("load", function () {
         ok("گزینهٔ تک‌تک هر شماره را جدا می‌فرستد", calls.each.length === 2, JSON.stringify(calls.each));
         ok("در حالت تک‌تک ارسال گروهی تکرار نشد", calls.group.length === 1, JSON.stringify(calls.group));
 
-        // گیت کردن به نسخهٔ طلایی
+        // هر دو نسخه امکانات تعمیرگاهی دارند؛ تفاوت فقط در تعداد خودرو است
         const tabBtn = d.querySelector('.tab[data-tab="broadcast"]');
         ok("در نسخهٔ طلایی تب دیده می‌شود", tabBtn.hidden === false);
         w.eval('state.plan = "standard"; saveState(); renderAll();');
-        ok("در نسخهٔ استاندارد تب پنهان می‌شود", tabBtn.hidden === true, String(tabBtn.hidden));
+        ok("در نسخهٔ استاندارد هم تب دیده می‌شود", tabBtn.hidden === false, String(tabBtn.hidden));
         w.eval('switchTab("broadcast")');
-        ok("در نسخهٔ استاندارد تب باز نمی‌شود",
-          d.getElementById("tab-broadcast").hidden === true && w.eval("activeTab") === "vehicles",
+        ok("در نسخهٔ استاندارد تب اطلاع‌رسانی باز می‌شود",
+          d.getElementById("tab-broadcast").hidden === false && w.eval("activeTab") === "broadcast",
           w.eval("activeTab"));
         w.eval('state.plan = "golden"; saveState(); renderAll();');
         ok("با برگشتن طلایی دوباره دیده می‌شود", tabBtn.hidden === false);

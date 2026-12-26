@@ -31,7 +31,7 @@ w.addEventListener("load", function () {
   forms.forEach(function (f) {
     w.eval("if(document.getElementById('sCost')) closeModal(); if(state.vehicles[0].services.length){state.vehicles[0].services=[];saveState();}");
     add("روغن موتور", f, true);
-    add("فیلتر روغن", "۲۰۰۰۰۰", false);
+    add("تنظیم موتور", "۲۰۰۰۰۰", false);
     const body = d.getElementById("smsBody") ? d.getElementById("smsBody").value : "(no modal)";
     const malas = body.split("\n").filter(function (l) { return l.indexOf("مبلغ:") === 0; });
     const total = body.split("\n").filter(function (l) { return l.indexOf("جمع کل:") === 0; });

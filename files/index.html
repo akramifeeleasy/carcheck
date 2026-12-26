@@ -390,19 +390,10 @@
       <div class="scard">
         <h3>نسخهٔ برنامه</h3>
         <p class="hint">
-          نسخهٔ <b>استاندارد</b> برای استفادهٔ شخصی است و هر کاربر می‌تواند <b>۲ خودرو</b> ثبت کند.
-          نسخهٔ <b>طلایی</b> برای تعمیرکاران است و خودروی نامحدود (مشتریان کارگاه) با ثبت کارهای انجام‌شده دارد.
+          نسخهٔ <b>استاندارد</b> همهٔ امکانات تعمیرگاهی را دارد و برای <b>۲ خودرو</b> است؛ برای تست کارگاه مناسب است.
+          نسخهٔ <b>طلایی</b> همان امکانات را با <b>خودروی نامحدود</b> (مشتریان کارگاه) دارد.
         </p>
         <div class="plans" id="plans"></div>
-      </div>
-
-      <div class="scard" id="lockedSettings" hidden>
-        <h3>🔒 تنظیمات نسخهٔ طلایی</h3>
-        <p class="hint">
-          نام کارگاه، شمارهٔ خط ارسال، متن پیامک، مدیریت داده‌ها و پشتیبان‌گیری مخصوص نسخهٔ طلایی است.
-          با فعال‌سازی نسخهٔ طلایی، همهٔ این تنظیمات باز می‌شود.
-        </p>
-        <button class="btn primary block" id="activateBtn">وارد کردن کد فعال‌سازی</button>
       </div>
 
       <div id="premiumSettings">
@@ -649,30 +640,37 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 const STORE_KEY = "carcheck.web.v1";
 const PLANS = {
   standard: {
-    key: "standard", label: "استاندارد", role: "شخصی", maxVehicles: 2,
-    sub: "۲ خودرو برای استفادهٔ شخصی",
-    desc: "برای کسی که می‌خواهد سرویس‌های دوره‌ای خودروی خودش و خانواده‌اش را یادآوری بگیرد."
+    key: "standard", label: "استاندارد", role: "تعمیرکار", maxVehicles: 2,
+    sub: "۲ خودرو + همهٔ امکانات تعمیرگاهی",
+    desc: "همهٔ امکانات نسخهٔ طلایی (مشتری، پیامک، فاکتور، اطلاع‌رسانی همگانی و پیامک خودکار) با حداکثر ۲ خودرو."
   },
   golden: {
     key: "golden", label: "طلایی", role: "تعمیرکار", maxVehicles: Infinity,
-    sub: "خودروی نامحدود + مشتریان",
-    desc: "برای کارگاه و تعمیرکار: ثبت کارهای انجام‌شده روی خودروی هر مشتری و ارسال پیامک یادآوری."
+    sub: "خودروی نامحدود + همهٔ امکانات",
+    desc: "برای کارگاه و تعمیرکار: خودروی نامحدود مشتریان، پیامک یادآوری، فاکتور و اطلاع‌رسانی همگانی."
   }
 };
 
 const SERVICE_PRESETS = [
   { type: "روغن موتور", months: 6, km: 5000 },
-  { type: "فیلتر روغن", months: 6, km: 5000 },
-  { type: "فیلتر هوا", months: 12, km: 10000 },
-  { type: "فیلتر کابین", months: 12, km: 15000 },
-  { type: "لنت ترمز جلو", months: 12, km: 20000 },
-  { type: "لنت ترمز عقب", months: 18, km: 30000 },
   { type: "شمع", months: 24, km: 30000 },
   { type: "تسمه تایم", months: 48, km: 60000 },
+  { type: "تسمه دینام", months: 48, km: 60000 },
+  { type: "لنت ترمز جلو", months: 12, km: 20000 },
+  { type: "لنت ترمز عقب", months: 18, km: 30000 },
+  { type: "دیسک ترمز جلو", months: 48, km: 60000 },
+  { type: "دیسک ترمز عقب", months: 48, km: 60000 },
+  { type: "تعویض کلاچ", months: 60, km: 100000 },
+  { type: "سرویس گیربکس اتوماتیک", months: 36, km: 60000 },
+  { type: "روغن گیربکس", months: 36, km: 60000 },
+  { type: "تنظیم موتور", months: 24, km: 30000 },
+  { type: "شارژ گاز کولر", months: 24, km: 0 },
+  { type: "تعویض واترپمپ", months: 60, km: 80000 },
+  { type: "ضدیخ", months: 24, km: 40000 },
   { type: "باتری", months: 36, km: 0 },
   { type: "لاستیک", months: 48, km: 40000 },
-  { type: "ضدیخ", months: 24, km: 40000 },
-  { type: "روغن گیربکس", months: 36, km: 60000 },
+  { type: "تعویض کمک فنر", months: 60, km: 80000 },
+  { type: "تنظیم فرمان", months: 0, km: 20000 },
   { type: "معاینه فنی", months: 12, km: 0 },
   { type: "سایر", months: 0, km: 0 }
 ];
@@ -700,7 +698,9 @@ function defaultState() {
     smsLog: [],
     autoSms: false,
     autoSmsDays: 3,
-    license: null
+    license: null,
+    guideSeen: false,
+    servicePresetsV: 2
   };
 }
 
@@ -714,7 +714,13 @@ function loadState() {
     const raw = localStorage.getItem(key);
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
-    return Object.assign(defaultState(), s || {});
+    const merged = Object.assign(defaultState(), s || {});
+    // فهرست عناوین سرویس یک بار به نسخهٔ جدید (سرویس‌های تعمیرگاهی) به‌روز می‌شود؛ سرویس‌های ثبت‌شده دست‌نخورده می‌مانند
+    if (!s || s.servicePresetsV !== 2) {
+      merged.serviceTypes = defaultState().serviceTypes;
+      merged.servicePresetsV = 2;
+    }
+    return merged;
   } catch (e) {
     return defaultState();
   }
@@ -771,7 +777,7 @@ function planInfo() {
 
 /* ---------- فعالسازی نسخهٔ طلایی با کد (فروش دستی) ---------- */
 // همین کلید در ابزار codegen.html هم آمده؛ محرمانه بماند.
-const ACTIVATION_SECRET = "";
+const ACTIVATION_SECRET = "Qm7x2Lr9Vk4Tz8Bp3Nd6Hy1Ws5Jg0Fc";
 
 function sha256Hex(str) {
   function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
@@ -1225,10 +1231,10 @@ function openVehicleForm(editId) {
   const editing = editId ? state.vehicles.find(function (x) { return x.id === editId; }) : null;
   const p = planInfo();
   if (!editing && state.vehicles.length >= p.maxVehicles) {
-    openModal("محدودیت نسخهٔ استاندارد",
+    openModal("سقف ۲ خودرو",
       '<p style="font-size:13.5px;line-height:2;margin:0">' +
-      "در نسخهٔ <b>استاندارد</b> هر کاربر می‌تواند <b>۲ خودرو</b> ثبت کند و همین حالا هر دو خودرو ثبت شده‌اند.<br>" +
-      "اگر تعمیرکار هستی و می‌خواهی خودروی مشتریانت را نامحدود ثبت کنی، از تنظیمات نسخهٔ برنامه را به <b>طلایی</b> تغییر بده." +
+      "در نسخهٔ <b>استاندارد</b> حداکثر <b>۲ خودرو</b> می‌توانی ثبت کنی و همین حالا هر دو خودرو ثبت شده‌اند.<br>" +
+      "برای ثبت خودروی نامحدود مشتریان، نسخهٔ <b>طلایی</b> را با کد فعال‌سازی فعال کن." +
       "</p>",
       '<button class="btn ghost" data-close>بستن</button>' +
       '<button class="btn primary" id="goGolden">فعال‌سازی نسخهٔ طلایی</button>',
@@ -1238,22 +1244,22 @@ function openVehicleForm(editId) {
     return;
   }
 
-  const showContact = isGold();
+  const showContact = true;
   const cur = editing || { model: "", plate: "", km: 0, owner: "", phone: "" };
 
   let body =
     '<div class="field"><label>مدل خودرو</label>' +
       '<input class="input" id="fModel" placeholder="مثلاً: پژو ۲۰۶ تیپ ۵" value="' + esc(cur.model) + '"></div>' +
     '<div class="grid-2">' +
-      '<div class="field"><label>پلاک</label><input class="input" id="fPlate" placeholder="۱۲ ب ۳۴۵ ایران ۷۸" value="' + esc(cur.plate) + '"></div>' +
-      '<div class="field"><label>کیلومتر فعلی</label><input class="input" id="fKm" inputmode="numeric" placeholder="۸۴۵۰۰" value="' + (cur.km || "") + '"></div>' +
+      '<div class="field"><label>پلاک</label><input class="input" id="fPlate" placeholder="۱۱ ایران ۱۱۱ ب ۱۱" value="' + esc(cur.plate) + '"></div>' +
+      '<div class="field"><label>کیلومتر فعلی</label><input class="input" id="fKm" inputmode="numeric" value="' + (cur.km || "") + '"></div>' +
     "</div>";
 
   if (showContact) {
     body +=
       '<div class="grid-2">' +
-        '<div class="field"><label>نام مالک / مشتری</label><input class="input" id="fOwner" placeholder="نام و نام خانوادگی" value="' + esc(cur.owner) + '"></div>' +
-        '<div class="field"><label>شمارهٔ پیامک</label><input class="input" id="fPhone" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" value="' + esc(cur.phone) + '"></div>' +
+        '<div class="field"><label>نام مالک / مشتری</label><input class="input" id="fOwner" value="' + esc(cur.owner) + '"></div>' +
+        '<div class="field"><label>شمارهٔ پیامک</label><input class="input" id="fPhone" inputmode="tel" value="' + esc(cur.phone) + '"></div>' +
       "</div>";
   }
 
@@ -1306,7 +1312,7 @@ function openVehicleDetail(id) {
             '<div class="rem-due">سررسید: <em>' + dueLine(r) + "</em>" +
               (leftLine(r) ? " · " + leftLine(r) : "") + "</div>" +
           "</div>" +
-          (isGold() && v.phone ? '<button class="btn ' + (r.status === "ok" ? "ghost" : "primary") + ' sm" data-act="sms" data-vid="' + v.id + '" data-type="' + esc(r.type) + '">پیامک</button>' : "") +
+          (v.phone ? '<button class="btn ' + (r.status === "ok" ? "ghost" : "primary") + ' sm" data-act="sms" data-vid="' + v.id + '" data-type="' + esc(r.type) + '">پیامک</button>' : "") +
         "</div>";
     });
   }
@@ -1317,7 +1323,7 @@ function openVehicleDetail(id) {
         '<div class="car-plate">' + esc(v.plate || "بدون پلاک") + "</div></div>" +
         '<span class="pill ' + worstStatus(rems) + '">' + STATUS_TEXT[worstStatus(rems)] + "</span></div>" +
       '<div class="meta">' +
-        (isGold() ? "<span>👤 " + esc(v.owner || "—") + "</span><span>📞 " + esc(v.phone || "—") + "</span>" : "") +
+        "<span>👤 " + esc(v.owner || "—") + "</span><span>📞 " + esc(v.phone || "—") + "</span>" +
         "<span>🛣️ " + (v.km ? fa(v.km) + " کیلومتر" : "—") + "</span></div>" +
     "</div>" +
     remHtml;
@@ -1365,7 +1371,7 @@ function openServiceDetail(vehicleId, type) {
       ? '<div class="kv-note" style="margin-bottom:12px">🧾 این مراجعه شامل ' + fa(batch.length) + " سرویس است: " +
         batch.map(function (s) { return esc(s.type); }).join(" · ") + "</div>"
       : "") +
-    (isGold() && v.phone
+    (v.phone
       ? '<button class="btn soft block" id="svcInvoice">📩 ارسال فاکتور برای مشتری' +
         (hasBatch ? " (همهٔ " + fa(batch.length) + " سرویس)" : "") + "</button>"
       : "");
@@ -1573,8 +1579,8 @@ function openServiceForm(vehicleId) {
         closeModal();
         renderAll();
         toast(savedCount > 1 ? fa(savedCount) + " سرویس جداگانه ثبت شد." : "سرویس ثبت شد.");
-        // در نسخهٔ طلایی، بلافاصله مرحلهٔ ارسال فاکتور باز می‌شود (همهٔ سرویس‌های همین مراجعه)
-        if (isGold() && v.phone) {
+        // بلافاصله مرحلهٔ ارسال فاکتور باز می‌شود (همهٔ سرویس‌های همین مراجعه)
+        if (v.phone) {
           openInvoiceModal(v.id, lastId);
         }
       });
@@ -1588,7 +1594,7 @@ function renderBadge() {
   planBadge.classList.toggle("gold", isGold());
   brandSub.textContent = state.shopName
     ? state.shopName + " · " + p.role
-    : (isGold() ? "دستیار تعمیرکار · یادآور سرویس" : "یادآور سرویس دوره‌ای خودرو");
+    : "دستیار تعمیرکار · یادآور سرویس";
 }
 
 function renderStats(items) {
@@ -1596,7 +1602,7 @@ function renderStats(items) {
   const soon = items.filter(function (x) { return x.r.status === "soon"; }).length;
   statsEl.innerHTML =
     '<div class="stat"><b>' + fa(state.vehicles.length) + "</b><span>" +
-      (isGold() ? "خودروی مشتری" : "خودرو") + "</span></div>" +
+      "خودروی مشتری</span></div>" +
     '<div class="stat red' + (overdue ? " clickable" : "") + '"' + (overdue ? ' data-filter="overdue"' : "") +
       "><b>" + fa(overdue) + "</b><span>سررسید شده</span></div>" +
     '<div class="stat amber' + (soon ? " clickable" : "") + '"' + (soon ? ' data-filter="soon"' : "") +
@@ -1608,10 +1614,8 @@ function renderStats(items) {
 }
 
 function renderVehicles(items) {
-  const golden = isGold();
-  // جست‌وجو فقط در نسخهٔ طلایی
-  searchInput.hidden = !golden;
-  const q = golden ? searchInput.value.trim().toLowerCase() : "";
+  searchInput.hidden = false;
+  const q = searchInput.value.trim().toLowerCase();
   const list = state.vehicles.filter(function (v) {
     if (!q) return true;
     return [v.model, v.plate, v.owner, v.phone].join(" ").toLowerCase().indexOf(q) !== -1;
@@ -1638,9 +1642,7 @@ function renderVehicles(items) {
         '<span class="pill ' + ws + '">' + STATUS_TEXT[ws] + "</span>" +
       "</div>" +
       '<div class="meta">' +
-        (isGold()
-          ? "<span>👤 " + esc(v.owner || "—") + "</span>" + "<span>📞 " + esc(v.phone || "—") + "</span>"
-          : "") +
+        "<span>👤 " + esc(v.owner || "—") + "</span>" + "<span>📞 " + esc(v.phone || "—") + "</span>" +
         "<span>🛣️ " + (v.km ? fa(v.km) + " کیلومتر" : "—") + "</span>" +
         "<span>🧾 " + fa((v.services || []).length) + " سرویس</span>" +
       "</div>" +
@@ -1675,17 +1677,16 @@ function renderReminders() {
     return;
   }
 
-  const golden = isGold();
   reminderList.innerHTML = chip + items.map(function (x) {
     const v = x.v, r = x.r;
     return '<div class="rem ' + r.status + '">' +
       '<div style="flex:1;cursor:pointer" data-act="open" data-id="' + v.id + '">' +
         '<div class="rem-title">' + esc(r.type) + " — " + esc(v.model) +
           ' <span class="pill ' + r.status + '" style="font-size:10px;padding:3px 7px">' + STATUS_TEXT[r.status] + "</span></div>" +
-        (golden ? '<div class="rem-sub">' + esc(v.owner || "بدون نام") + " · " + esc(v.phone || "بدون شماره") + "</div>" : "") +
+        '<div class="rem-sub">' + esc(v.owner || "بدون نام") + " · " + esc(v.phone || "بدون شماره") + "</div>" +
         '<div class="rem-due">سررسید: <em>' + dueLine(r) + "</em>" +
           (leftLine(r) ? " · " + leftLine(r) : "") + "</div></div>" +
-      (golden && v.phone
+      (v.phone
         ? '<button class="btn ' + (r.status === "ok" ? "ghost" : "primary") + ' sm" data-act="sms" data-vid="' + v.id + '" data-type="' + esc(r.type) + '">پیامک</button>'
         : "") +
       "</div>";
@@ -1712,11 +1713,11 @@ function renderSettings() {
     return '<label class="plan' + (sel ? " sel" : "") + (k === "golden" ? " gold" : "") + '">' +
       '<input type="radio" name="plan" value="' + k + '"' + (sel ? " checked" : "") + ">" +
       "<span><b>" + p.label + " — " + p.sub + "</b><small>" + p.desc + "</small>" +
-      (k === "golden"
-        ? (isGolden()
+      (k === "standard"
+        ? '<small style="color:var(--green);font-weight:700">✓ همهٔ امکانات تعمیرگاهی فعال · حداکثر ۲ خودرو</small>'
+        : (isGolden()
           ? '<small style="color:var(--green);font-weight:700">✓ فعال شده (خرید دائمی)</small>'
-          : '<small style="color:var(--amber);font-weight:700">قفل — با کد فعال‌سازی باز می‌شود</small>')
-        : "") +
+          : '<small style="color:var(--amber);font-weight:700">با کد فعال‌سازی: خودروی نامحدود</small>')) +
       "</span></label>";
   }).join("");
   const acct = $("acctPhone");
@@ -1733,12 +1734,9 @@ function renderSettings() {
   if (daysBox) daysBox.value = String(state.autoSmsDays == null ? 3 : state.autoSmsDays);
   renderAutoSmsNote();
 
-  // در نسخهٔ استاندارد فقط انتخاب نسخه دیده می‌شود
-  const premium = isGold();
+  // همهٔ امکانات تعمیرگاهی در هر دو نسخه باز است؛ تفاوت فقط در تعداد خودرو است.
   const premBox = $("premiumSettings");
-  if (premBox) premBox.hidden = !premium;
-  const lockBox = $("lockedSettings");
-  if (lockBox) lockBox.hidden = premium;
+  if (premBox) premBox.hidden = false;
 }
 
 function renderAll() {
@@ -1754,25 +1752,13 @@ function renderAll() {
 }
 
 /* ---------- تب‌ها ---------- */
-/* تب اطلاع‌رسانی فقط در نسخهٔ طلایی دیده می‌شود */
+/* تب اطلاع‌رسانی در هر دو نسخه دیده می‌شود */
 function applyGoldTabs() {
   const btn = document.querySelector('.tab[data-tab="broadcast"]');
-  if (!btn) return;
-  const golden = isGold();
-  btn.hidden = !golden;
-  if (!golden && activeTab === "broadcast") {
-    activeTab = "vehicles";
-    document.querySelectorAll(".tab").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-tab") === "vehicles");
-    });
-    document.querySelectorAll(".panel").forEach(function (p) {
-      p.hidden = p.id !== "tab-vehicles";
-    });
-  }
+  if (btn) btn.hidden = false;
 }
 
 function switchTab(name) {
-  if (name === "broadcast" && !isGold()) name = "vehicles";
   activeTab = name;
   document.querySelectorAll(".tab").forEach(function (b) {
     b.classList.toggle("active", b.getAttribute("data-tab") === name);
@@ -1853,7 +1839,6 @@ function sendBroadcastGroup(phones, msg) {
 }
 
 function broadcastConfirm() {
-  if (!isGold()) { toast("اطلاع‌رسانی همگانی مخصوص نسخهٔ طلایی است."); return; }
   const raw = $("broadcastBody").value.trim();
   const msg = broadcastOutgoing(raw);
   const phones = broadcastPhones();
@@ -2139,7 +2124,7 @@ function autoSmsLead() {
 }
 
 function reminderPayload() {
-  if (!(NATIVE_SMS && NATIVE_STORE && state.autoSms && isGold())) return "";
+  if (!(NATIVE_SMS && NATIVE_STORE && state.autoSms)) return "";
   const days = autoSmsLead();
   const todayN = jdnOf(todayJ());
   const lines = [];
@@ -2235,7 +2220,7 @@ function loadSample() {
   const t = todayJ();
   state.vehicles = [
     {
-      id: uid(), model: "پژو ۲۰۶ تیپ ۵", plate: "۱۲ ب ۳۴۵ ایران ۷۸",
+      id: uid(), model: "پژو ۲۰۶ تیپ ۵", plate: "۱۱ ایران ۱۱۱ ب ۱۱",
       owner: "مریم رضایی", phone: "09121234567", km: 84500,
       createdAt: new Date().toISOString(),
       services: [
@@ -2244,7 +2229,7 @@ function loadSample() {
       ]
     },
     {
-      id: uid(), model: "سمند LX", plate: "۴۵ ج ۱۲۳ ایران ۱۱",
+      id: uid(), model: "سمند LX", plate: "۴۵ ایران ۱۲۳ ج ۲۲",
       owner: "علی محمدی", phone: "09351112233", km: 132000,
       createdAt: new Date().toISOString(),
       services: [
@@ -2321,6 +2306,46 @@ function renderAuth() {
   }
 }
 
+/* ---------- راهنمای شروع ---------- */
+function openStartGuide() {
+  const body =
+    '<div class="sent-note" style="margin:0 0 12px;background:var(--blue-soft);color:#1c3f9e;font-size:12.5px">' +
+      "برای شروع، اول از بخش <b>تنظیمات</b> تعمیرگاه خود را ثبت کن." +
+    "</div>" +
+    '<ul class="timeline" style="margin:12px 0 4px">' +
+      '<li class="tl-item"><div class="tl-title">۱. ثبت تعمیرگاه</div>' +
+        '<div class="tl-meta">در تنظیمات، نام تعمیرگاه و شمارهٔ تماس را وارد کن تا در پیامک‌ها و فاکتور بیاید.</div></li>' +
+      '<li class="tl-item"><div class="tl-title">۲. ثبت خودروی مشتری</div>' +
+        '<div class="tl-meta">از تب «خودروها» خودرو را با نام و شمارهٔ مشتری اضافه کن.</div></li>' +
+      '<li class="tl-item"><div class="tl-title">۳. ثبت سرویس</div>' +
+        '<div class="tl-meta">سرویس‌های انجام‌شده را ثبت کن تا یادآوری، پیامک و فاکتور خودکار آماده شود.</div></li>' +
+    "</ul>";
+  openModal("راهنمای شروع کار چک 👋", body,
+    '<button class="btn ghost" id="guideLater">بعداً</button>' +
+    '<button class="btn primary" id="guideGoSettings">رفتن به تنظیمات</button>',
+    function () {
+      $("guideLater").addEventListener("click", closeModal);
+      $("guideGoSettings").addEventListener("click", function () {
+        closeModal();
+        switchTab("settings");
+        setTimeout(function () {
+          const el = $("shopName");
+          if (!el) return;
+          try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+          el.focus();
+        }, 180);
+      });
+    });
+}
+
+function maybeShowGuide() {
+  if (state.guideSeen) return;
+  if (String(state.shopName || "").trim()) return;
+  state.guideSeen = true;
+  saveState();
+  openStartGuide();
+}
+
 function startSession(phone) {
   currentUser = phone;
   try { localStorage.setItem(SESSION_KEY, phone); } catch (e) {}
@@ -2329,6 +2354,7 @@ function startSession(phone) {
   $("authScreen").hidden = true;
   $("appRoot").hidden = false;
   renderAll();
+  maybeShowGuide();
 }
 function showAuth() {
   $("appRoot").hidden = true;
@@ -2404,7 +2430,6 @@ $("authScreen").addEventListener("click", function (e) {
   renderAuth();
 });
 $("logoutBtn").addEventListener("click", openLogout);
-$("activateBtn").addEventListener("click", openActivation);
 
 function bootSession() {
   let savedSession = null;

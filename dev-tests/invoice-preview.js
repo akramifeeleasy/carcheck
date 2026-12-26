@@ -50,7 +50,7 @@ w.addEventListener("load", function () {
     d.getElementById("svcMore").dispatchEvent(new w.Event("click"));
     ok("سرویس اول به لیست مراجعه اضافه شد", d.getElementById("svcStaged").hidden === false);
 
-    pick("فیلتر روغن");
+    pick("تنظیم موتور");
     d.getElementById("saveService").dispatchEvent(new w.Event("click"));
 
     const svcs = w.eval("state.vehicles[0].services.length + '|' + state.vehicles[0].services.map(function(s){return s.batchId;}).join(',')");
@@ -65,12 +65,12 @@ w.addEventListener("load", function () {
       "مشتری: علی رضایی",
       "خودرو: پژو ۲۰۶",
       "سرویس: روغن موتور",
-      "سرویس: فیلتر روغن",
+      "سرویس: تنظیم موتور",
       "تاریخ:",
       "کیلومتر:",
       "مبلغ:",
       "توضیح: یادداشت روغن موتور",
-      "توضیح: یادداشت فیلتر روغن",
+      "توضیح: یادداشت تنظیم موتور",
       "شماره کارت:",
       "تماس: 09121234567"
     ];
@@ -94,7 +94,7 @@ w.addEventListener("load", function () {
     // ثبت تازه بدون مبلغ: باید باز هم مرحلهٔ فاکتور و پیش‌نمایش باز شود
     w.eval("closeModal(); openServiceForm('v1')");
     const sel2 = d.getElementById("sType");
-    const opt2 = Array.prototype.find.call(sel2.options, function (o) { return o.textContent === "فیلتر هوا"; });
+    const opt2 = Array.prototype.find.call(sel2.options, function (o) { return o.textContent === "باتری"; });
     sel2.value = opt2.value;
     sel2.dispatchEvent(new w.Event("change"));
     d.getElementById("sCost").value = "";
